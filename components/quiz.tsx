@@ -22,12 +22,12 @@ type QuizProps = {
 
 const QuestionCard: React.FC<{
   question: Question;
-  selectedAnswer: string | null;
-  onSelectAnswer: (answer: string) => void;
+  selectedAnswer: "A" | "B" | "C" | "D" | "E" | null;
+  onSelectAnswer: (answer: "A" | "B" | "C" | "D" | "E") => void;
   isSubmitted: boolean;
   showCorrectAnswer: boolean;
 }> = ({ question, selectedAnswer, onSelectAnswer, showCorrectAnswer }) => {
-  const answerLabels = ["A", "B", "C", "D"];
+  const answerLabels: ("A" | "B" | "C" | "D" | "E")[] = ["A", "B", "C", "D", "E"];
 
   return (
     <div className="space-y-6">
@@ -42,11 +42,11 @@ const QuestionCard: React.FC<{
               selectedAnswer === answerLabels[index] ? "secondary" : "outline"
             }
             className={`h-auto py-6 px-4 justify-start text-left whitespace-normal ${
-              showCorrectAnswer && answerLabels[index] === question.answer
+              showCorrectAnswer && question.correctIndices.includes(index)
                 ? "bg-green-600 hover:bg-green-700"
                 : showCorrectAnswer &&
                     selectedAnswer === answerLabels[index] &&
-                    selectedAnswer !== question.answer
+                    !question.correctIndices.includes(index)
                   ? "bg-red-600 hover:bg-red-700"
                   : ""
             }`}
@@ -56,13 +56,13 @@ const QuestionCard: React.FC<{
               {answerLabels[index]}
             </span>
             <span className="flex-grow">{option}</span>
-            {(showCorrectAnswer && answerLabels[index] === question.answer) ||
+            {(showCorrectAnswer && question.correctIndices.includes(index)) ||
               (selectedAnswer === answerLabels[index] && (
                 <Check className="ml-2 shrink-0 text-white" size={20} />
               ))}
             {showCorrectAnswer &&
               selectedAnswer === answerLabels[index] &&
-              selectedAnswer !== question.answer && (
+              !question.correctIndices.includes(index) && (
                 <X className="ml-2 shrink-0 text-white" size={20} />
               )}
           </Button>
@@ -77,8 +77,9 @@ export default function Quiz({
   clearPDF,
   title = "Quiz",
 }: QuizProps) {
+  const answerLabels: ("A" | "B" | "C" | "D" | "E")[] = ["A", "B", "C", "D", "E"];
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<string[]>(
+  const [answers, setAnswers] = useState<("A" | "B" | "C" | "D" | "E" | null)[]>(
     Array(questions.length).fill(null),
   );
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -92,7 +93,7 @@ export default function Quiz({
     return () => clearTimeout(timer);
   }, [currentQuestionIndex, questions.length]);
 
-  const handleSelectAnswer = (answer: string) => {
+  const handleSelectAnswer = (answer: "A" | "B" | "C" | "D" | "E") => {
     if (!isSubmitted) {
       const newAnswers = [...answers];
       newAnswers[currentQuestionIndex] = answer;
@@ -117,7 +118,10 @@ export default function Quiz({
   const handleSubmit = () => {
     setIsSubmitted(true);
     const correctAnswers = questions.reduce((acc, question, index) => {
-      return acc + (question.answer === answers[index] ? 1 : 0);
+      const answer = answers[index];
+      if (answer === null) return acc;
+      const userAnswerIndex = answerLabels.indexOf(answer);
+      return acc + (question.correctIndices.includes(userAnswerIndex) ? 1 : 0);
     }, 0);
     setScore(correctAnswers);
   };

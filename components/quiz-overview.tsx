@@ -6,11 +6,11 @@ import { Question } from '@/lib/schemas'
 
 interface QuizReviewProps {
   questions: Question[]
-  userAnswers: string[]
+  userAnswers: ("A" | "B" | "C" | "D" | "E" | null)[]
 }
 
 export default function QuizReview({ questions, userAnswers }: QuizReviewProps) {
-  const answerLabels: ("A" | "B" | "C" | "D")[] = ["A", "B", "C", "D"]
+  const answerLabels: ("A" | "B" | "C" | "D" | "E")[] = ["A", "B", "C", "D", "E"]
 
   return (
     <Card className="w-full">
@@ -24,7 +24,7 @@ export default function QuizReview({ questions, userAnswers }: QuizReviewProps) 
               <div className="space-y-2">
                 {question.options.map((option, optionIndex) => {
                   const currentLabel = answerLabels[optionIndex]
-                  const isCorrect = currentLabel === question.answer
+                  const isCorrect = question.correctIndices.includes(optionIndex)
                   const isSelected = currentLabel === userAnswers[questionIndex]
                   const isIncorrectSelection = isSelected && !isCorrect
 
